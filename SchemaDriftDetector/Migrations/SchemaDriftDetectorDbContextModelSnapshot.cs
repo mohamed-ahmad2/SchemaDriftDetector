@@ -205,6 +205,10 @@ namespace SchemaDriftDetector.Migrations
                     b.Property<Guid>("EndpointId")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("SchemaJson")
                         .IsRequired()
                         .HasColumnType("TEXT");

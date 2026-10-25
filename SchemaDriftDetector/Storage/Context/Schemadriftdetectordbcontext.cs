@@ -50,7 +50,7 @@ namespace SchemaDriftDetector.Storage.Context
             });
 
             // ------------------------------------------------------------
-            // SchemaVersions 
+            // SchemaVersions
             // ------------------------------------------------------------
             modelBuilder.Entity<SchemaVersion>(entity =>
             {
@@ -67,6 +67,9 @@ namespace SchemaDriftDetector.Storage.Context
                       .HasForeignKey(v => v.DeployId)
                       .IsRequired(false)
                       .OnDelete(DeleteBehavior.SetNull);
+
+                entity.Property(v => v.Origin)
+                      .HasConversion<string>();
             });
 
             // ------------------------------------------------------------
