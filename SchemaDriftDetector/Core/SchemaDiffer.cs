@@ -7,7 +7,7 @@
         public static List<SchemaDifference> Compare(SchemaNode oldSchema, SchemaNode newSchema)
         {
             var differences = new List<SchemaDifference>();
-            CompareNodes(oldSchema, newSchema, path: "$", depth: 0, differences);
+            CompareNodes(oldSchema, newSchema, path: FieldPathBuilder.Root, depth: 0, differences);
             return differences;
         }
 
@@ -18,18 +18,18 @@
 
             if (oldNode.Type != newNode.Type && oldNode.Type != DataType.Unknown && newNode.Type != DataType.Unknown)
             {
-                differences.Add(new SchemaDifference(path, ChangeType.TypeChanged, SeverityRules.Resolve(ChangeType.TypeChanged)));
+                differences.Add(new SchemaDifference(path, ChangeType.TypeChanged, SeverityRules.Resolve(ChangeType.TypeChanged), NewNode: newNode));
                 return;
             }
 
             if (!oldNode.IsNullable && newNode.IsNullable)
             {
-                differences.Add(new SchemaDifference(path, ChangeType.BecameNullable, SeverityRules.Resolve(ChangeType.BecameNullable)));
+                differences.Add(new SchemaDifference( path,ChangeType.BecameNullable,SeverityRules.Resolve(ChangeType.BecameNullable),NewNode: newNode));
             }
 
             if (!oldNode.IsOptional && newNode.IsOptional)
             {
-                differences.Add(new SchemaDifference(path, ChangeType.BecameOptional, SeverityRules.Resolve(ChangeType.BecameOptional)));
+                differences.Add(new SchemaDifference(path,ChangeType.BecameOptional,SeverityRules.Resolve(ChangeType.BecameOptional),NewNode: newNode));
             }
 
             if (oldNode.Type == DataType.Unknown || newNode.Type == DataType.Unknown)
@@ -53,19 +53,29 @@
 
             foreach (var key in allKeys)
             {
-                var childPath = $"{path}.{key}";
+                var childPath = FieldPathBuilder.Child(path, key);
                 var inOld = oldNode.Properties.TryGetValue(key, out var oldChild);
                 var inNew = newNode.Properties.TryGetValue(key, out var newChild);
 
                 if (inOld && !inNew)
                 {
-                    if (oldChild!.IsOptional) continue;  
-                    
-                    differences.Add(new SchemaDifference(childPath, ChangeType.FieldRemoved, SeverityRules.Resolve(ChangeType.FieldRemoved)));
+                    if (oldChild!.IsOptional) continue;
+
+                    differences.Add(new SchemaDifference(
+                        childPath,
+                        ChangeType.FieldRemoved,
+                        SeverityRules.Resolve(ChangeType.FieldRemoved)));
                 }
                 else if (!inOld && inNew)
                 {
-                    differences.Add(new SchemaDifference(childPath, ChangeType.FieldAdded, SeverityRules.Resolve(ChangeType.FieldAdded)));
+
+                    differences.Add(new SchemaDifference(
+                        childPath,
+                        ChangeType.FieldAdded,
+                        SeverityRules.Resolve(ChangeType.FieldAdded),
+                        NewNode: newChild!,
+                        ParentPath: path,
+                        PropertyName: key));
                 }
                 else if (inOld && inNew)
                 {
@@ -84,7 +94,7 @@
             if (oldElement is null || newElement is null)
                 return;
 
-            CompareNodes(oldElement, newElement, $"{path}[]", depth + 1, differences);
+            CompareNodes(oldElement, newElement, FieldPathBuilder.ArrayElement(path), depth + 1, differences);
         }
     }
 }
