@@ -107,10 +107,13 @@ namespace SchemaDriftDetector.Middleware
                 {
                     memoryStream.Seek(0, SeekOrigin.Begin);
                     // read json from stream
-                    
-                    using var reader = new StreamReader(memoryStream, leaveOpen:true);
+
+                    using var reader = new StreamReader(memoryStream, leaveOpen: true);
                     string jsonString = await reader.ReadToEndAsync() ?? string.Empty;
 
+                    var capturedAt = DateTimeOffset.UtcNow;
+
+                    SchemaJob job = new SchemaJob(endpointKey, jsonString, capturedAt, intentionalChangeReason);
 
                     // try write in channel
                 }
