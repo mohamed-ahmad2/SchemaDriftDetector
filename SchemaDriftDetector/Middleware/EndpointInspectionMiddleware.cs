@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Routing.Template;
 using Microsoft.Extensions.Caching.Memory;
+using SchemaDriftDetector.Detection;
 using System.Net;
 using System.Net.Http;
 using System.Security.Claims;
@@ -116,6 +117,8 @@ namespace SchemaDriftDetector.Middleware
                     SchemaJob job = new SchemaJob(endpointKey, jsonString, capturedAt, intentionalChangeReason);
 
                     // try write in channel
+                    // static ?!
+                    await new JobQueue().EnqueueJob(job);
                 }
                 memoryStream.Seek(0, SeekOrigin.Begin);
                 await memoryStream.CopyToAsync(originalBody);
